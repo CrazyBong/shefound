@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Intern Portal</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+</head>
+<body>
+  <!-- Login/Signup Container -->
+  <main id="app" class="page-container fadeInSlideUp"></main>
+
+  <script>
+    // Dummy backend data (simulate API)
+    const backendData = {
+      users: [
+        { id: 1, name: "Alice Johnson", referral: "alice2025", donations: 3500 },
+        { id: 2, name: "Bob Smith", referral: "bob2025", donations: 6200 },
+        { id: 3, name: "Charlie Davis", referral: "charlie2025", donations: 1000 }
+      ],
+      leaderboard: [
+        { name: "Bob Smith", points: 5200 },
+        { name: "Alice Johnson", points: 4500 },
+        { name: "Charlie Davis", points: 2200 },
+        { name: "Dana White", points: 1800 },
+        { name: "Eve Black", points: 1200 }
+      ],
+      rewards: [
+        "Personalized T-Shirt",
+        "Exclusive Webinar Access",
+        "Certificate of Recognition",
+        "Company Swag Pack"
+      ]
+    };
+
+    // App State
+    let currentPage = "login"; // Possible pages: login, signup, dashboard, leaderboard
+    let currentUser = null;
+
+    const app = document.getElementById("app");
+
+    // Utils for rendering Buttons (non-white) and others
+    function createButton(text, onClick, classes = "") {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = text;
+      btn.className = "px-6 py-2 " + classes;
+      btn.addEventListener("click", onClick);
+      return btn;
+    }
+
+    // Navigation helper
+    function navigate(page) {
+      currentPage = page;
+      renderPage();
+    }
+
+    // Render Login Page
+    function renderLogin() {
+      app.innerHTML = "";
+
+      const card = document.createElement("section");
+      card.classList.add("card", "fadeInSlideUp");
+
+      const title = document.createElement("h1");
+      title.textContent = "Login";
+      card.appendChild(title);
+
+      const form = document.createElement("form");
+      form.addEventListener("submit", e => {
+        e.preventDefault();
+        const nameInput = form.querySelector('input[name="username"]');
+        let user = backendData.users.find(u => u.name.toLowerCase() === nameInput.value.toLowerCase());
+        if (user) {
+          currentUser = user;
+          navigate("dashboard");
+        } else {
+          alert("User not found. Try signup or enter a valid name from dummy data.");
+        }
+      });
+
+      const usernameInput = document.createElement("input");
+      usernameInput.name = "username";
+      usernameInput.type = "text";
+      usernameInput.placeholder = "Intern Name";
+      usernameInput.required = true;
+      usernameInput.autocomplete = "off";
+      form.appendChild(usernameInput);
+
+      form.appendChild(createButton("Login", () => form.requestSubmit(), "mt-2"));
+
+      card.appendChild(form);
+
+      // Link to Signup
+      const switchToSignup = createButton("Don't have an account? Sign Up", () => navigate("signup"), "bg-transparent underline text-sm text-pink-700 hover:text-pink-900 mt-4");
+      card.appendChild(switchToSignup);
+
+      app.appendChild(card);
+    }
+
+    // Render Signup Page
+    function renderSignup() {
+      app.innerHTML = "";
+
+      const card = document.createElement("section");
+      card.classList.add("card", "fadeInSlideUp");
+
+      const title = document.createElement("h1");
+      title.textContent = "Sign Up";
+      card.appendChild(title);
+
+      const form = document.createElement("form");
+      form.addEventListener("submit", e => {
+        e.preventDefault();
+        const nameInput = form.querySelector('input[name="username"]');
+        const referralInput = form.querySelector('input[name="referral"]');
+
+        let exists = backendData.users.some(u => u.name.toLowerCase() === nameInput.value.toLowerCase());
+        if (exists) {
+          alert("User already exists, please login.");
+          return;
+        }
+        // Add user dummy to backend data with 0 donations
+        currentUser = { id: backendData.users.length + 1, name: nameInput.value.trim(), referral: referralInput.value.trim(), donations: 0 };
+        backendData.users.push(currentUser);
+        navigate("dashboard");
+      });
+
+      const usernameInput = document.createElement("input");
+      usernameInput.name = "username";
+      usernameInput.type = "text";
+      usernameInput.placeholder = "Intern Name";
+      usernameInput.required = true;
+      usernameInput.autocomplete = "off";
+      form.appendChild(usernameInput);
+
+      const referralInput = document.createElement("input");
+      referralInput.name = "referral";
+      referralInput.type = "text";
+      referralInput.placeholder = "Referral Code (e.g., yourname2025)";
+      referralInput.required = true;
+      referralInput.autocomplete = "off";
+      form.appendChild(referralInput);
+
+      form.appendChild(createButton("Sign Up", () => form.requestSubmit(), "mt-2"));
+
+      card.appendChild(form);
+
+      // Link to Login
+      const switchToLogin = createButton("Already have an account? Login", () => navigate("login"), "bg-transparent underline text-sm text-pink-700 hover:text-pink-900 mt-4");
+      card.appendChild(switchToLogin);
+
+      app.appendChild(card);
+    }
+
+    // Render Dashboard Page
+    function renderDashboard() {
+      app.innerHTML = "";
+
+      const card = document.createElement("section");
+      card.classList.add("card", "fadeInSlideUp");
+
+      const title = document.createElement("h1");
+      title.textContent = "Dashboard";
+      card.appendChild(title);
+
+      const userName = document.createElement("p");
+      userName.innerHTML = `<strong>Intern Name:</strong> ${currentUser.name}`;
+      card.appendChild(userName);
+
+      const referral = document.createElement("p");
+      referral.innerHTML = `<strong>Referral Code:</strong> ${currentUser.referral}`;
+      card.appendChild(referral);
+
+      // Donations number fetched from backend; to simulate update, find user then read amount:
+      const amount = backendData.users.find(u => u.id === currentUser.id)?.donations ?? 0;
+      const donations = document.createElement("p");
+      donations.innerHTML = `<strong>Total Donations Raised:</strong> $${amount.toLocaleString()}`;
+      card.appendChild(donations);
+
+      // Rewards static display
+      const rewardTitle = document.createElement("h2");
+      rewardTitle.textContent = "Rewards / Unlockables";
+      card.appendChild(rewardTitle);
+
+      const rewardsList = document.createElement("ul");
+      rewardsList.className = "list-disc list-inside space-y-1 text-gray-700";
+      backendData.rewards.forEach(r => {
+        const li = document.createElement("li");
+        li.textContent = r;
+        rewardsList.appendChild(li);
+      });
+      card.appendChild(rewardsList);
+
+      // Navigation buttons: Leaderboard and Logout
+      const navDiv = document.createElement("nav");
+      navDiv.className = "flex flex-col items-center gap-4 mt-6";
+
+      navDiv.appendChild(createButton("Go to Leaderboard", () => navigate("leaderboard")));
+      navDiv.appendChild(createButton("Logout", () => {
+        currentUser = null;
+        navigate("login");
+      }, "bg-gray-600 hover:bg-gray-700"));
+
+      card.appendChild(navDiv);
+
+      app.appendChild(card);
+    }
+
+    // Render Leaderboard Page (static or with dummy backend data)
+    function renderLeaderboard() {
+      app.innerHTML = "";
+
+      const card = document.createElement("section");
+      card.classList.add("card", "fadeInSlideUp");
+
+      const title = document.createElement("h1");
+      title.textContent = "Leaderboard";
+      card.appendChild(title);
+
+      // Table of leaderboard sorted by points desc
+      const table = document.createElement("table");
+      table.className = "w-full text-left border-collapse";
+
+      // Table header
+      const thead = document.createElement("thead");
+      const headerRow = document.createElement("tr");
+      ["Rank", "Name", "Points"].forEach(text => {
+        const th = document.createElement("th");
+        th.textContent = text;
+        th.className = "border-b border-pink-300 py-2 px-4 text-pink-700 font-semibold";
+        headerRow.appendChild(th);
+      });
+      thead.appendChild(headerRow);
+      table.appendChild(thead);
+
+      // Table body
+      const tbody = document.createElement("tbody");
+
+      const sortedLeaderboard = [...backendData.leaderboard].sort((a,b) => b.points - a.points);
+      sortedLeaderboard.forEach((user, idx) => {
+        const tr = document.createElement("tr");
+        tr.className = idx % 2 === 0 ? "bg-pink-50" : "";
+
+        const rankTd = document.createElement("td");
+        rankTd.textContent = idx + 1;
+        rankTd.className = "py-2 px-4 font-semibold";
+        tr.appendChild(rankTd);
+
+        const nameTd = document.createElement("td");
+        nameTd.textContent = user.name;
+        nameTd.className = "py-2 px-4";
+        tr.appendChild(nameTd);
+
+        const pointsTd = document.createElement("td");
+        pointsTd.textContent = user.points.toLocaleString();
+        pointsTd.className = "py-2 px-4 font-mono text-pink-700";
+        tr.appendChild(pointsTd);
+
+        tbody.appendChild(tr);
+      });
+
+      table.appendChild(tbody);
+      card.appendChild(table);
+
+      // Navigation button back to dashboard
+      const navDiv = document.createElement("nav");
+      navDiv.className = "flex justify-center mt-6";
+
+      navDiv.appendChild(createButton("Return to Dashboard", () => navigate("dashboard")));
+      card.appendChild(navDiv);
+
+      app.appendChild(card);
+    }
+
+    // Render page according to currentPage
+    function renderPage() {
+      switch (currentPage) {
+        case "login": return renderLogin();
+        case "signup": return renderSignup();
+        case "dashboard": return renderDashboard();
+        case "leaderboard": return renderLeaderboard();
+        default: renderLogin();
+      }
+    }
+
+    // Initial render
+    renderPage();
+  </script>
+</body>
+</html>
+

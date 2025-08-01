@@ -1,0 +1,116 @@
+:root {
+      --color-pink-light: #f9e6f2;
+      --color-pink-very-light: #fff5fb;
+      --color-pink-dark: #c06c96;
+      --color-gray-light: #f7f7f9;
+      --color-gray-dark: #444;
+    }
+    body {
+      background: var(--color-pink-very-light);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--color-gray-dark);
+    }
+
+    /* Animations */
+    @keyframes fadeInSlideUp {
+      0% {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .fadeInSlideUp {
+      animation: fadeInSlideUp 0.6s ease forwards;
+    }
+
+    /* Button style overrides */
+    button {
+      @apply rounded-md shadow-md font-semibold transition-colors duration-300 ease-in-out;
+    }
+    button:not(.white-btn) {
+      background-color: var(--color-pink-dark);
+      color: white;
+    }
+    button:not(.white-btn):hover {
+      background-color: #b05e87;
+    }
+    
+    /* Cards */
+    .card {
+      background: white;
+      border-radius: 1rem;
+      box-shadow: 0 0.8rem 2rem rgb(192 109 150 / 0.15);
+      padding: 2rem;
+      width: 100%;
+      max-width: 440px;
+      margin: 1.5rem 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    /* Layout containers */
+    .center-flex {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Full page flex & centering */
+    .page-container {
+      min-height: 100vh;
+      padding: 2rem;
+      box-sizing: border-box;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 2rem;
+      flex-direction: column;
+    }
+
+    /* Forms and inputs aligned nicely */
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      width: 100%;
+    }
+    input[type="text"],
+    input[type="password"],
+    input[type="email"] {
+      padding: 0.7rem 1rem;
+      border-radius: 0.6rem;
+      border: 1.8px solid #cbb1c9;
+      outline-offset: 2px;
+      transition: border-color 0.3s ease;
+    }
+    input[type="text"]:focus,
+    input[type="password"]:focus,
+    input[type="email"]:focus {
+      border-color: var(--color-pink-dark);
+      box-shadow: 0 0 4px 2px rgb(192 109 150 / 0.4);
+    }
+
+    /* Headings style */
+    h1, h2 {
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--color-pink-dark);
+    }
+
+    nav > button {
+      margin-top: 1rem;
+      width: fit-content;
+    }
+
+    /* Responsive tweak */
+    @media (max-width: 480px) {
+      .card {
+        max-width: 90vw;
+        padding: 1.5rem;
+      }
+    }
